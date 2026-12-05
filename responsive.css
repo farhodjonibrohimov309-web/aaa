@@ -1,0 +1,188 @@
+/* ==========================================================================
+   TEZKOR TAXI — Moslashuvchan Dizayn (responsive.css)
+   Tekshirilgan o‘lchamlar: 320px, 375px, 480px, 768px, 1024px, 1440px, 1920px
+   ========================================================================== */
+
+/* 1440px — 1920px+ katta desktop ekranlar */
+@media (min-width: 1440px) {
+  :root {
+    --container-max: 1360px;
+    --section-pad-y: 92px;
+  }
+
+  .hero-car-img {
+    height: 320px;
+  }
+
+  .booking-map-canvas {
+    height: 450px;
+  }
+}
+
+/* 1024px — kichik noutbuk va gorizontal planshet */
+@media (max-width: 1120px) {
+  .tariffs-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .nav-link {
+    padding: 7px 9px;
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .hero-grid,
+  .order-workspace,
+  .business-grid,
+  .drivers-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .booking-map-canvas {
+    height: 360px;
+  }
+}
+
+/* 768px — planshet va mobil menyuga o‘tish chegarasi */
+@media (max-width: 900px) {
+  .hamburger-btn {
+    display: flex;
+  }
+
+  .main-nav {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    background-color: var(--color-bg-page);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-lg);
+    padding: 16px 20px 22px;
+    transform: translateY(-110%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform var(--transition-base), opacity var(--transition-fast);
+  }
+
+  .main-nav.open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .nav-list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .nav-link {
+    padding: 12px 14px;
+    font-size: 1rem;
+  }
+
+  .nav-link.active::after {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --section-pad-y: 64px;
+  }
+
+  .tariffs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-benefits {
+    grid-template-columns: 1fr;
+  }
+
+  .map-panel-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* 480px va 375px — mobil ekranlar */
+@media (max-width: 480px) {
+  .container {
+    padding-inline: 14px;
+  }
+
+  .brand-text {
+    font-size: 1.02rem;
+  }
+
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    font-size: 0.85rem;
+  }
+
+  .lang-switcher {
+    display: none;
+  }
+
+  #authNavLabel {
+    font-size: 0.78rem;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .form-row-2 {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .route-summary-box {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-car-img {
+    height: 215px;
+  }
+
+  .booking-map-canvas {
+    height: 290px;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .order-form-card,
+  .map-panel-card,
+  .form-card {
+    padding: 18px 14px;
+  }
+}
+
+/* 320px — eng kichik ekranlar */
+@media (max-width: 340px) {
+  .hero-cta-group {
+    flex-direction: column;
+  }
+
+  .hero-cta-group .btn {
+    width: 100%;
+  }
+
+  .btn-sm {
+    padding: 7px 10px;
+  }
+}

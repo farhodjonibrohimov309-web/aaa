@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TEZKOR TAXI — manzilingizga tez, qulay va xavfsiz yetib boring. Interaktiv xarita, tariflar, biznes va haydovchilar uchun platforma." />
+  <title>TEZKOR TAXI — Tezkor va qulay taksi buyurtma platformasi</title>
+
+  <!-- Google Fonts: Inter va Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS (OpenStreetMap xaritasi uchun) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <!-- Asosiy va responsive stillar -->
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="responsive.css" />
+</head>
+<body id="top">
+  <!-- Yuqori navigatsiya paneli (Sticky Navbar) -->
+  <header class="site-header" id="siteHeader">
+    <div class="container navbar-inner">
+      <a href="#hero" class="brand-logo" aria-label="TEZKOR TAXI bosh sahifa">
+        <span class="brand-badge">TT</span>
+        <span class="brand-text">TEZKOR <strong>TAXI</strong></span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Asosiy menyu">
+        <ul class="nav-list">
+          <li><a href="#hero" class="nav-link active" data-i18n="nav_home">Bosh sahifa</a></li>
+          <li><a href="#order-section" class="nav-link" data-i18n="nav_order">Taksi chaqirish</a></li>
+          <li><a href="#tariffs-section" class="nav-link" data-i18n="nav_tariffs">Tariflar</a></li>
+          <li><a href="#business-section" class="nav-link" data-i18n="nav_business">Biznes uchun</a></li>
+          <li><a href="#drivers-section" class="nav-link" data-i18n="nav_drivers">Haydovchilar uchun</a></li>
+          <li><a href="#help-section" class="nav-link" data-i18n="nav_help">Yordam</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Tilni almashtirish -->
+        <div class="lang-switcher" role="group" aria-label="Tilni tanlash">
+          <button type="button" class="lang-btn active" data-lang="uz">UZ</button>
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+
+        <!-- Kirish / Profil tugmasi -->
+        <button type="button" class="btn btn-outline-dark btn-sm" id="openAuthProfileBtn">
+          <span id="authNavLabel" data-i18n="nav_auth">Kirish / Profil</span>
+        </button>
+
+        <!-- Mobil hamburger tugmasi -->
+        <button type="button" class="hamburger-btn" id="hamburgerBtn" aria-label="Menyuni ochish" aria-expanded="false" aria-controls="mainNav">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero bo‘limi -->
+    <section class="hero-section" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <span class="hero-pill">24/7 Shahar va shahar atrofi safarlari</span>
+          <h1 class="hero-title" data-i18n="hero_title">Manzilingizga tez va qulay yetib boring</h1>
+          <p class="hero-subtitle" data-i18n="hero_subtitle">
+            Bir necha soniyada avtomobil chaqiring, marshrutni xaritada kuzating, o‘zingizga mos tarifni tanlang va shahar bo‘ylab ishonchli harakatlaning.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#order-section" class="btn btn-primary btn-lg" data-i18n="cta_order">Taksi chaqirish</a>
+            <a href="#drivers-section" class="btn btn-secondary btn-lg" data-i18n="cta_driver">Haydovchi bo‘lish</a>
+          </div>
+
+          <div class="hero-benefits">
+            <div class="benefit-item">
+              <strong>3–5 daq</strong>
+              <span>O‘rtacha yetib kelish</span>
+            </div>
+            <div class="benefit-item">
+              <strong>4 ta tarif</strong>
+              <span>Start, Comfort, Business, Delivery</span>
+            </div>
+            <div class="benefit-item">
+              <strong>Xavfsiz safar</strong>
+              <span>Tekshirilgan haydovchilar</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal">
+          <div class="hero-car-card">
+            <img
+              src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1000&q=80"
+              alt="TEZKOR TAXI zamonaviy shahar avtomobili"
+              class="hero-car-img"
+            />
+            <div class="hero-floating-badge">
+              <span class="status-dot"></span>
+              <span>Yaqin atrofda mashinalar tayyor</span>
+            </div>
+          </div>
+
+          <div class="hero-map-preview">
+            <div class="mini-map-header">
+              <span>Shahar xaritasi (Demo ko‘rinish)</span>
+              <a href="#order-section" class="mini-map-link">Xaritani ochish →</a>
+            </div>
+            <div id="heroMiniMap" class="mini-map-canvas" aria-label="Shahar xaritasi ko‘rinishi"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Taksi buyurtma qilish va Xarita bo‘limi -->
+    <section class="order-section section-pad bg-soft" id="order-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">Tezkor buyurtma</span>
+          <h2 class="section-title" data-i18n="order_title">Taksi buyurtma qilish</h2>
+          <p class="section-desc">
+            Olib ketish va borish manzilini kiriting yoki xaritadan belgilang. Masofa, vaqt va taxminiy narx avtomatik hisoblanadi.
+          </p>
+        </div>
+
+        <div class="order-workspace">
+          <!-- Buyurtma formasi -->
+          <form class="order-form-card reveal" id="rideOrderForm" novalidate>
+            <div class="form-group">
+              <label for="pickupInput" class="form-label">Qayerdan olib ketish (A) *</label>
+              <div class="input-with-action">
+                <input
+                  type="text"
+                  id="pickupInput"
+                  name="pickup"
+                  class="form-control"
+                  placeholder="Masalan: Amir Temur shoh ko‘chasi, 108"
+                  autocomplete="off"
+                  required
+                />
+                <button type="button" class="icon-action-btn" id="useCurrentLocationBtn" title="Joriy joylashuvni aniqlash" aria-label="Joriy joylashuvni aniqlash">
+                  📍
+                </button>
+              </div>
+              <small class="error-msg" id="pickupError"></small>
+            </div>
+
+            <div class="swap-row">
+              <button type="button" class="swap-btn" id="swapAddressesBtn" title="Manzillarni almashtirish">
+                ⇅ Manzillarni almashtirish
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label for="dropoffInput" class="form-label">Qayerga borish (B) *</label>
+              <input
+                type="text"
+                id="dropoffInput"
+                name="dropoff"
+                class="form-control"
+                placeholder="Masalan: Toshkent xalqaro aeroporti"
+                autocomplete="off"
+                required
+              />
+              <small class="error-msg" id="dropoffError"></small>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Safar vaqti</label>
+              <div class="segmented-control" role="group" aria-label="Safar vaqtini tanlash">
+                <button type="button" class="seg-btn active" id="timingNowBtn" data-timing="now">Hozir</button>
+                <button type="button" class="seg-btn" id="timingLaterBtn" data-timing="later">Keyinroq</button>
+              </div>
+            </div>
+
+            <div class="form-group hidden" id="scheduledTimeWrapper">
+              <label for="scheduledTimeInput" class="form-label">Rejalashtirilgan sana va vaqt</label>
+              <input type="datetime-local" id="scheduledTimeInput" name="scheduledTime" class="form-control" />
+              <small class="error-msg" id="scheduledTimeError"></small>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="passengersSelect" class="form-label">Yo‘lovchilar soni</label>
+                <select id="passengersSelect" name="passengers" class="form-control">
+                  <option value="1 yo‘lovchi" selected>1 yo‘lovchi</option>
+                  <option value="2 yo‘lovchi">2 yo‘lovchi</option>
+                  <option value="3 yo‘lovchi">3 yo‘lovchi</option>
+                  <option value="4 yo‘lovchi">4 yo‘lovchi</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="rideNotesInput" class="form-label">Qo‘shimcha izoh</label>
+                <input
+                  type="text"
+                  id="rideNotesInput"
+                  name="notes"
+                  class="form-control"
+                  placeholder="Kirish yo‘lagi, yuk, konditsioner..."
+                />
+              </div>
+            </div>
+
+            <!-- Marshrut va tanlangan tarif ma’lumotlari -->
+            <div class="route-summary-box" id="routeSummaryBox">
+              <div class="route-summary-item">
+                <span>Tanlangan tarif:</span>
+                <strong id="summaryTariffName">TEZKOR Start</strong>
+              </div>
+              <div class="route-summary-item">
+                <span>Taxminiy masofa / vaqt:</span>
+                <strong id="summaryDistance">8.4 km · ~18 daq</strong>
+              </div>
+              <div class="route-summary-item highlight">
+                <span>Taxminiy narx (Demo):</span>
+                <strong id="summaryPrice">26 000 so‘m</strong>
+              </div>
+              <div class="route-summary-item">
+                <span>Holat:</span>
+                <strong id="summaryDuration">Tayyor</strong>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitOrderBtn">
+              <span class="btn-loader hidden" aria-hidden="true"></span>
+              <span class="btn-text">Buyurtma berish</span>
+            </button>
+          </form>
+
+          <!-- Interaktiv xarita -->
+          <div class="map-panel-card reveal">
+            <div class="map-panel-top">
+              <div>
+                <h3>Interaktiv marshrut xaritasi</h3>
+                <p>Xaritani bosing yoki markerlarni suring — A va B nuqtalar yangilanadi.</p>
+              </div>
+              <div class="map-pin-mode">
+                <button type="button" class="pin-mode-btn active" id="pinPickupModeBtn" data-pin="pickup">A nuqta</button>
+                <button type="button" class="pin-mode-btn" id="pinDropoffModeBtn" data-pin="dropoff">B nuqta</button>
+              </div>
+            </div>
+
+            <div id="mainBookingMap" class="booking-map-canvas" aria-label="Buyurtma xaritasi"></div>
+
+            <div class="map-legend">
+              <span class="legend-chip"><i class="dot dot-pickup"></i> Olib ketish (A)</span>
+              <span class="legend-chip"><i class="dot dot-dropoff"></i> Borish (B)</span>
+              <span class="legend-chip"><i class="dot dot-route"></i> Taxminiy yo‘nalish</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Taksi tariflari bo‘limi -->
+    <section class="tariffs-section section-pad" id="tariffs-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">Tarif rejalari</span>
+          <h2 class="section-title" data-i18n="tariffs_title">Taksi tariflari</h2>
+          <p class="section-desc">
+            Kundalik safar, qulaylik, ish uchrashuvi yoki yetkazib berish uchun mos tarifni tanlang. Narxlar demo hisob-kitob asosida ko‘rsatiladi.
+          </p>
+        </div>
+
+        <div class="tariffs-grid">
+          <!-- TEZKOR Start -->
+          <article class="tariff-card selected reveal" data-tariff="start">
+            <div class="tariff-badge">Tejamkor</div>
+            <div class="tariff-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80"
+                alt="TEZKOR Start avtomobili"
+              />
+            </div>
+            <div class="tariff-body">
+              <div class="tariff-head">
+                <h3>TEZKOR Start</h3>
+                <span class="tariff-price" data-price-display="start">26 000 so‘m</span>
+              </div>
+              <p class="tariff-desc">Oddiy va tejamkor avtomobil. Har kungi shahar safarlari uchun eng qulay tanlov.</p>
+              <ul class="tariff-meta">
+                <li><strong>Yo‘lovchilar:</strong> 1–4 kishi</li>
+                <li><strong>Yetib kelish:</strong> ~4 daq</li>
+              </ul>
+              <button type="button" class="btn btn-select-tariff selected" data-select-tariff="start">Tanlangan</button>
+            </div>
+          </article>
+
+          <!-- TEZKOR Comfort -->
+          <article class="tariff-card reveal" data-tariff="comfort">
+            <div class="tariff-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80"
+                alt="TEZKOR Comfort avtomobili"
+              />
+            </div>
+            <div class="tariff-body">
+              <div class="tariff-head">
+                <h3>TEZKOR Comfort</h3>
+                <span class="tariff-price" data-price-display="comfort">37 000 so‘m</span>
+              </div>
+              <p class="tariff-desc">Keng salon va qo‘shimcha qulaylikka ega avtomobillar. Uzoqroq va oilaviy safarlar uchun.</p>
+              <ul class="tariff-meta">
+                <li><strong>Yo‘lovchilar:</strong> 1–4 kishi</li>
+                <li><strong>Yetib kelish:</strong> ~5 daq</li>
+              </ul>
+              <button type="button" class="btn btn-select-tariff" data-select-tariff="comfort">Tarifni tanlash</button>
+            </div>
+          </article>
+
+          <!-- TEZKOR Business -->
+          <article class="tariff-card reveal" data-tariff="business">
+            <div class="tariff-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=800&q=80"
+                alt="TEZKOR Business avtomobili"
+              />
+            </div>
+            <div class="tariff-body">
+              <div class="tariff-head">
+                <h3>TEZKOR Business</h3>
+                <span class="tariff-price" data-price-display="business">62 000 so‘m</span>
+              </div>
+              <p class="tariff-desc">Premium klassdagi avtomobillar va yuqori xizmat madaniyati. Biznes uchrashuvlar uchun.</p>
+              <ul class="tariff-meta">
+                <li><strong>Yo‘lovchilar:</strong> 1–3 kishi</li>
+                <li><strong>Yetib kelish:</strong> ~6 daq</li>
+              </ul>
+              <button type="button" class="btn btn-select-tariff" data-select-tariff="business">Tarifni tanlash</button>
+            </div>
+          </article>
+
+          <!-- TEZKOR Delivery -->
+          <article class="tariff-card reveal" data-tariff="delivery">
+            <div class="tariff-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=800&q=80"
+                alt="TEZKOR Delivery yetkazib berish xizmati"
+              />
+            </div>
+            <div class="tariff-body">
+              <div class="tariff-head">
+                <h3>TEZKOR Delivery</h3>
+                <span class="tariff-price" data-price-display="delivery">31 000 so‘m</span>
+              </div>
+              <p class="tariff-desc">Kichik yuk, hujjat va buyumlarni ko‘rsatilgan manzilga tez va ehtiyotkorlik bilan yetkazish.</p>
+              <ul class="tariff-meta">
+                <li><strong>Hajm:</strong> 20 kg gacha</li>
+                <li><strong>Yetib kelish:</strong> ~5 daq</li>
+              </ul>
+              <button type="button" class="btn btn-select-tariff" data-select-tariff="delivery">Tarifni tanlash</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Biznes uchun bo‘lim -->
+    <section class="business-section section-pad bg-soft" id="business-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">Korporativ yechimlar</span>
+          <h2 class="section-title" data-i18n="business_title">Biznes uchun</h2>
+          <p class="section-desc">
+            Kompaniyangiz xodimlari safarlarini markazlashgan holda boshqaring, limitlar belgilang va oylik hisobotlarni qulay oling.
+          </p>
+        </div>
+
+        <div class="business-grid">
+          <div class="business-info reveal">
+            <div class="info-card">
+              <h3>Xodimlar uchun safarlar</h3>
+              <p>Xizmat safarlari, ofisga qatnov va uchrashuvlar uchun xodimlarga biriktirilgan korporativ safarlar.</p>
+            </div>
+            <div class="info-card">
+              <h3>Maxsus biznes tariflari</h3>
+              <p>Kompaniya ehtiyojiga mos Start, Comfort va Business tariflari hamda ustuvor avtomobil biriktirish.</p>
+            </div>
+            <div class="info-card">
+              <h3>Hisob-kitob va xarajatlarni nazorat qilish</h3>
+              <p>Bo‘limlar bo‘yicha xarajat limitlari, batafsil safar hisobotlari va yagona korporativ hisob-faktura.</p>
+            </div>
+          </div>
+
+          <form class="form-card reveal" id="businessContactForm" novalidate>
+            <h3>Biznes bilan bog‘lanish</h3>
+            <p class="form-subtitle">Korporativ hisob ochish uchun ma’lumotlaringizni qoldiring</p>
+
+            <div class="form-group">
+              <label for="companyNameInput" class="form-label">Kompaniya nomi *</label>
+              <input type="text" id="companyNameInput" class="form-control" placeholder="Masalan: Navoiy Trade MCHJ" required />
+              <small class="error-msg" id="companyNameError"></small>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="bizContactNameInput" class="form-label">Mas’ul shaxs ismi *</label>
+                <input type="text" id="bizContactNameInput" class="form-control" placeholder="Madina Karimova" required />
+                <small class="error-msg" id="bizContactNameError"></small>
+              </div>
+              <div class="form-group">
+                <label for="bizPhoneInput" class="form-label">Telefon raqami *</label>
+                <input type="tel" id="bizPhoneInput" class="form-control" placeholder="+998 90 123 45 67" required />
+                <small class="error-msg" id="bizPhoneError"></small>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="bizEmailInput" class="form-label">Ishchi email manzili *</label>
+              <input type="email" id="bizEmailInput" class="form-control" placeholder="office@company.uz" required />
+              <small class="error-msg" id="bizEmailError"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="bizCommentInput" class="form-label">Xodimlar soni va izoh</label>
+              <textarea id="bizCommentInput" rows="3" class="form-control" placeholder="Taxminan 25 nafar xodim, oylik hisobot kerak..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">So‘rov yuborish</button>
+            <div class="form-success-banner hidden" id="businessSuccessMsg"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Haydovchilar uchun bo‘lim -->
+    <section class="drivers-section section-pad" id="drivers-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">Hamkorlik</span>
+          <h2 class="section-title" data-i18n="drivers_title">TEZKOR TAXI haydovchisi bo‘ling</h2>
+          <p class="section-desc">
+            Erkin grafikda ishlang, doimiy buyurtmalar oqimiga ega bo‘ling va barqaror daromad toping.
+          </p>
+        </div>
+
+        <div class="drivers-grid">
+          <div class="drivers-details reveal">
+            <h3>Xizmat afzalliklari</h3>
+            <ul class="check-list">
+              <li>Qulay va moslashuvchan ish grafigi — xohlagan vaqtda onlayn bo‘ling</li>
+              <li>Shahar markazi va gavjum hududlarda doimiy buyurtmalar oqimi</li>
+              <li>Bonus dasturlari, shaffof komissiya va tezkor yordam markazi</li>
+              <li>Xavfsiz marshrutlar va foydalanuvchilar reytingi</li>
+            </ul>
+
+            <h3>Ishlash tartibi</h3>
+            <ol class="steps-list">
+              <li><strong>Ariza qoldiring:</strong> Shaxsiy va avtomobil ma’lumotlaringizni kiriting.</li>
+              <li><strong>Tasdiqlashdan o‘ting:</strong> Hujjatlar va avtomobil holati qisqa muddatda tekshiriladi.</li>
+              <li><strong>Buyurtmalarni bajaring:</strong> Tizimga kiring va daromad topishni boshlang.</li>
+            </ol>
+
+            <button type="button" class="btn btn-secondary" id="focusDriverFormBtn">Haydovchi bo‘lish</button>
+          </div>
+
+          <form class="form-card reveal" id="driverRegisterForm" novalidate>
+            <h3>Haydovchi sifatida ro‘yxatdan o‘tish</h3>
+            <p class="form-subtitle">Barcha maydonlarni to‘g‘ri to‘ldiring</p>
+
+            <div class="form-group">
+              <label for="driverFullName" class="form-label">Ism va familiya *</label>
+              <input type="text" id="driverFullName" class="form-control" placeholder="Javohir Rustamov" required />
+              <small class="error-msg" id="driverFullNameError"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="driverPhone" class="form-label">Telefon raqami *</label>
+              <input type="tel" id="driverPhone" class="form-control" placeholder="+998 99 876 54 32" required />
+              <small class="error-msg" id="driverPhoneError"></small>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="carBrand" class="form-label">Avtomobil markasi *</label>
+                <input type="text" id="carBrand" class="form-control" placeholder="Chevrolet" required />
+                <small class="error-msg" id="carBrandError"></small>
+              </div>
+              <div class="form-group">
+                <label for="carModel" class="form-label">Avtomobil modeli *</label>
+                <input type="text" id="carModel" class="form-control" placeholder="Cobalt" required />
+                <small class="error-msg" id="carModelError"></small>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="carYear" class="form-label">Ishlab chiqarilgan yili *</label>
+                <input type="number" id="carYear" class="form-control" placeholder="2023" min="2005" max="2026" required />
+                <small class="error-msg" id="carYearError"></small>
+              </div>
+              <div class="form-group">
+                <label for="carPlate" class="form-label">Davlat raqami *</label>
+                <input type="text" id="carPlate" class="form-control" placeholder="01 A 777 AA" required />
+                <small class="error-msg" id="carPlateError"></small>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Yuborish</button>
+            <div class="form-success-banner hidden" id="driverSuccessMsg"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Yordam va FAQ bo‘limi -->
+    <section class="help-section section-pad bg-soft" id="help-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">Yordam markazi</span>
+          <h2 class="section-title" data-i18n="help_title">Ko‘p beriladigan savollar (FAQ)</h2>
+          <p class="section-desc">
+            Buyurtma, tariflar, to‘lov va xavfsizlik bo‘yicha eng ko‘p uchraydigan savollarga javoblar.
+          </p>
+        </div>
+
+        <div class="faq-list reveal" id="faqAccordion">
+          <article class="faq-item open">
+            <button type="button" class="faq-question" aria-expanded="true">
+              <span>Taksi qanday buyurtma qilinadi?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>«Taksi chaqirish» bo‘limida olib ketish va borish manzilini kiriting (yoki xaritadan nuqtalarni belgilang), safar vaqti va yo‘lovchilar sonini tanlang, tarifni belgilang va «Buyurtma berish» tugmasini bosing.</p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Safar narxi qanday hisoblanadi?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Narx tanlangan tarifning boshlang‘ich summasi, taxminiy masofa va yo‘lovchilar/vaqt parametrlariga ko‘ra hisoblanadi. Haqiqiy ishlab chiqarish muhitida bu hisob-kitob markaziy tarif servisi va backend orqali bajariladi.</p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Buyurtmani keyinroq vaqtga rejalashtirish mumkinmi?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Ha. Buyurtma formasida «Keyinroq» tugmasini tanlab, kerakli sana va soatni ko‘rsatishingiz mumkin.</p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Safar davomida buyumni yetkazib berish xizmati bormi?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Ha, «TEZKOR Delivery» tarifi kichik yuklar, hujjatlar va buyumlarni manzildan manzilga yetkazib berish uchun mo‘ljallangan.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <a href="#hero" class="brand-logo footer-logo">
+          <span class="brand-badge">TT</span>
+          <span class="brand-text">TEZKOR <strong>TAXI</strong></span>
+        </a>
+        <p class="footer-about">
+          TEZKOR TAXI — har bir safarda tezlik, aniqlik va qulaylikni ta’minlovchi zamonaviy shahar transporti platformasi.
+        </p>
+        <div class="social-links" aria-label="Ijtimoiy tarmoqlar">
+          <a href="#top" class="social-pill">Telegram</a>
+          <a href="#top" class="social-pill">Instagram</a>
+          <a href="#top" class="social-pill">LinkedIn</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Navigatsiya</h4>
+        <ul>
+          <li><a href="#hero">Bosh sahifa</a></li>
+          <li><a href="#order-section">Taksi chaqirish</a></li>
+          <li><a href="#tariffs-section">Tariflar</a></li>
+          <li><a href="#help-section">Yordam markazi</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Hamkorlik</h4>
+        <ul>
+          <li><a href="#drivers-section">Haydovchilar uchun</a></li>
+          <li><a href="#business-section">Biznes uchun</a></li>
+          <li><a href="#business-section">Korporativ hisob</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Aloqa va huquqiy ma’lumot</h4>
+        <ul>
+          <li><a href="tel:+998712000000">+998 71 200 00 00</a></li>
+          <li><a href="mailto:support@tezkortaxi.uz">support@tezkortaxi.uz</a></li>
+          <li><button type="button" class="link-btn" id="openPrivacyBtn">Maxfiylik siyosati</button></li>
+          <li><button type="button" class="link-btn" id="openTermsBtn">Foydalanish shartlari</button></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© <span id="currentYear">2026</span> TEZKOR TAXI. Barcha huquqlar himoyalangan.</p>
+    </div>
+  </footer>
+
+  <!-- Back-to-top tugmasi -->
+  <button type="button" class="back-to-top" id="backToTopBtn" aria-label="Yuqoriga qaytish">↑</button>
+
+  <!-- Toast xabarnomalar konteyneri -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Buyurtmani tasdiqlash oynasi (Modal) -->
+  <div class="modal-backdrop hidden" id="confirmOrderModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Buyurtmani tasdiqlash</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="confirmOrderModal" aria-label="Yopish">✕</button>
+      </div>
+      <div class="modal-body" id="confirmModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-dark" data-close-modal="confirmOrderModal">Bekor qilish</button>
+        <button type="button" class="btn btn-primary" id="finalizeOrderBtn">Tasdiqlash va chaqirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kirish / Profil oynasi (Modal) -->
+  <div class="modal-backdrop hidden" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3 id="profileModalTitle">Foydalanuvchi profili</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="profileModal" aria-label="Yopish">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Kirish / Ro‘yxatdan o‘tish ko‘rinishi -->
+        <div id="authView" class="hidden">
+          <p class="form-subtitle">Demo profilingizga kiring yoki yangi profil yarating (ma’lumotlar brauzer localStorage xotirasida saqlanadi).</p>
+          <form id="authLoginForm" novalidate>
+            <div class="form-group">
+              <label for="authNameInput" class="form-label">Ism *</label>
+              <input type="text" id="authNameInput" class="form-control" placeholder="Dilshodbek Aliyev" required />
+              <small class="error-msg" id="authNameError"></small>
+            </div>
+            <div class="form-group">
+              <label for="authPhoneInput" class="form-label">Telefon raqami *</label>
+              <input type="tel" id="authPhoneInput" class="form-control" placeholder="+998 90 555 44 33" required />
+              <small class="error-msg" id="authPhoneError"></small>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Kirish / Profilni saqlash</button>
+          </form>
+        </div>
+
+        <!-- Profil kabineti ko‘rinishi -->
+        <div id="profileDashboardView">
+          <div class="profile-top-bar">
+            <div>
+              <h4 id="profileDisplayName">Foydalanuvchi</h4>
+              <p id="profileDisplayPhone">+998 90 000 00 00</p>
+            </div>
+            <button type="button" class="btn btn-outline-dark btn-sm" id="logoutProfileBtn">Chiqish</button>
+          </div>
+
+          <div class="profile-grid">
+            <div class="profile-box">
+              <h5>Sevimli tarif va sozlamalar</h5>
+              <div class="form-group">
+                <label for="favoriteTariffSelect" class="form-label">Sevimli tarif</label>
+                <select id="favoriteTariffSelect" class="form-control">
+                  <option value="TEZKOR Start">TEZKOR Start</option>
+                  <option value="TEZKOR Comfort">TEZKOR Comfort</option>
+                  <option value="TEZKOR Business">TEZKOR Business</option>
+                  <option value="TEZKOR Delivery">TEZKOR Delivery</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="profileEditNameInput" class="form-label">Ismni yangilash</label>
+                <input type="text" id="profileEditNameInput" class="form-control" />
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="saveProfileSettingsBtn">Sozlamalarni saqlash</button>
+            </div>
+
+            <div class="profile-box">
+              <h5>Saqlangan manzillar</h5>
+              <ul class="saved-list" id="savedAddressesList"></ul>
+              <div class="inline-add-row">
+                <input type="text" id="newSavedAddressInput" class="form-control" placeholder="Yangi manzil..." />
+                <button type="button" class="btn btn-primary btn-sm" id="addSavedAddressBtn">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-box mt-16">
+            <h5>Safarlar tarixi</h5>
+            <div id="tripHistoryList" class="trip-history-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Huquqiy ma’lumotlar oynasi (Maxfiylik / Shartlar) -->
+  <div class="modal-backdrop hidden" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="legalModalTitle">Ma’lumot</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="legalModal" aria-label="Yopish">✕</button>
+      </div>
+      <div class="modal-body" id="legalModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="legalModal">Tushunarli</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <!-- Asosiy skript -->
+  <script src="./script.js"></script>
+</body>
+</html>
